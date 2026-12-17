@@ -1,0 +1,25 @@
+body {
+    box-sizing: border-box;
+    width: 220px;
+    margin: 0;
+    padding: 14px;
+    background: #171717;
+    color: #eee;
+    font-family: system-ui, sans-serif;
+}
+
+p {
+    margin: 8px 0 12px;
+    color: #bbb;
+    font-size: 13px;
+}
+
+button {
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: 6px;
+    background: #3d67a5;
+    color: #fff;
+    cursor: pointer;
+}

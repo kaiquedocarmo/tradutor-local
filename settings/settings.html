@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="stylesheet" href="settings.css">
+    <title>Configurações - Tradutor Local</title>
+</head>
+<body>
+    <main>
+        <h1>Tradutor Local</h1>
+
+        <label class="check-row">
+            <input type="checkbox" id="enabled">
+            <span>Ativar tradução por atalho</span>
+        </label>
+
+        <label for="model">Modelo local</label>
+        <select id="model">
+            <option value="qwen3.5:9b">Qwen 3.5 9B</option>
+            <option value="gemma4:12b">Gemma 4 12B</option>
+        </select>
+
+        <label for="endpoint">Endereço do Ollama</label>
+        <input type="url" id="endpoint" value="http://localhost:11434" spellcheck="false">
+
+        <p class="privacy">
+            Somente o trecho selecionado é enviado ao Ollama executado nesta máquina.
+        </p>
+
+        <button type="button" id="save">Salvar configurações</button>
+        <button type="button" id="test-ollama">Testar Ollama e modelo</button>
+        <p id="status" role="status" aria-live="polite"></p>
+    </main>
+    <script src="settings.js"></script>
+</body>
+</html>
