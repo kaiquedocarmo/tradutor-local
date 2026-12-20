@@ -22,7 +22,8 @@ O processamento é feito por um modelo local servido pelo Ollama. A extensão n�
 - Diagnóstico da disponibilidade do Ollama e dos modelos instalados.
 - Feedback visual de carregamento, sucesso e erro.
 - Preservação da seleção original em caso de falha.
-- Nenhum histórico ou conteúdo traduzido persistido pela extensão.
+- Restauração instantânea do último texto traduzido na mesma página, sem consultar o Ollama.
+- Último par original/tradução mantido apenas em memória, sem histórico persistente.
 
 ## Requisitos
 
@@ -83,6 +84,14 @@ Get-ChildItem Env:OLLAMA_ORIGINS
 5. Pressione `Ctrl+Shift+K`.
 6. Confirme que somente a seleção foi substituída.
 
+### Restaurar o texto original
+
+1. Traduza um trecho normalmente com `Ctrl+Shift+K`.
+2. Selecione exatamente o texto traduzido e pressione o mesmo atalho.
+3. A extensão restaura o texto original sem chamar o Ollama.
+
+A comparação é exata, incluindo espaços, pontuação e maiúsculas. Se a seleção for diferente, ela será enviada para tradução normalmente. Apenas o último par de cada página é mantido; uma nova tradução bem-sucedida substitui o par anterior. Após restaurar, o par é descartado. Recarregar ou navegar para outra página também descarta a memória. A reversão não funciona como um histórico de múltiplas traduções.
+
 O Ollama pode demorar cerca de 40 segundos ou mais na primeira carga de um modelo
 grande. A tradução aguarda até 3 minutos antes de cancelar a operação.
 O modelo permanece carregado por até 2 minutos entre traduções. Após reiniciar o
@@ -99,9 +108,10 @@ Para alterar o atalho:
 ```text
 Atalho do navegador
   -> service worker
-  -> Ollama local em http://localhost:11434/api/chat
-  -> content script
-  -> substituição da seleção
+  -> content script: captura e comparação com a última tradução
+     -> se coincidir: restaura o original sem IA
+     -> caso contrário: Ollama local em http://localhost:11434/api/chat
+  -> content script: substituição da seleção e registro do par em memória
 ```
 
 Estrutura principal:
@@ -132,7 +142,7 @@ Ela contém um `input` e textos em português e inglês para validação manual.
 
 - O texto selecionado é enviado somente ao Ollama executado nesta máquina.
 - Não é enviado URL da página, página completa ou contexto ao redor da seleção.
-- O texto não é armazenado pela extensão.
+- O último par original/tradução é mantido temporariamente na memória da página para permitir a restauração. Não é gravado em armazenamento persistente pela extensão.
 - Não é necessário adicionar chave de API.
 - Não expor a API local à rede sem necessidade.
 
@@ -141,6 +151,7 @@ Ela contém um `input` e textos em português e inglês para validação manual.
 - Páginas internas do navegador e páginas protegidas podem impedir a execução.
 - Editores complexos podem exigir tratamento específico além de `input`, `textarea` e áreas editáveis comuns.
 - O CORS do Ollama precisa estar configurado para a origem da extensão.
+- A restauração exige selecionar exatamente a última tradução da página; alterações no texto impedem a correspondência.
 - A disponibilidade e o consumo da GPU dependem da instalação local do Ollama e do modelo selecionado.
 
 ## Desenvolvimento
