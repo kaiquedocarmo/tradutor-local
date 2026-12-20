@@ -75,6 +75,17 @@ chrome.commands.onCommand.addListener(async (command) => {
       return;
     }
 
+    if (typeof capture.original === "string") {
+      const response = await chrome.tabs.sendMessage(tab.id, {
+        type: "TRANSLATOR_REPLACE_SELECTION",
+        pendingId: capture.pendingId,
+        text: capture.original,
+        restore: true
+      });
+      await showStatus(tab.id, response?.replaced ? "Texto original restaurado." : "Não foi possível restaurar a seleção.", response?.replaced ? "success" : "error");
+      return;
+    }
+
     console.log("[Tradutor Local] Texto capturado para tradução:", capture.text);
     await showStatus(tab.id, "Traduzindo...", "loading");
 
@@ -83,11 +94,16 @@ chrome.commands.onCommand.addListener(async (command) => {
       endpoint: normalizeEndpoint(settings.endpoint)
     });
 
-    await chrome.tabs.sendMessage(tab.id, {
+    const replacement = await chrome.tabs.sendMessage(tab.id, {
       type: "TRANSLATOR_REPLACE_SELECTION",
       pendingId: capture.pendingId,
       text: result
     });
+
+    if (!replacement?.replaced) {
+      await showStatus(tab.id, "A seleção mudou; tradução não aplicada.", "error");
+      return;
+    }
 
     console.log("[Tradutor Local] Tradução aplicada na seleção");
     await showStatus(tab.id, "Trecho traduzido.", "success");
