@@ -69,7 +69,7 @@
     }
 
     const range = selection.getRangeAt(0);
-    const text = range.toString();
+    const text = extractRangeText(range);
     if (!text) {
       return { text: "" };
     }
@@ -82,6 +82,56 @@
     });
     return { pendingId, text,
       original: lastTranslation?.translated === text ? lastTranslation.original : null };
+  }
+
+
+  // Converte elementos de bloco em separadores de texto para que a seleção
+  // não junte parágrafos que estão em nós HTML diferentes.
+  function extractRangeText(range) {
+    const fragment = range.cloneContents();
+    let result = "";
+
+    const blockTags = new Set([
+      "ADDRESS", "ARTICLE", "ASIDE", "BLOCKQUOTE", "DD", "DIV", "DL",
+      "DT", "FIELDSET", "FIGCAPTION", "FIGURE", "FOOTER", "FORM",
+      "H1", "H2", "H3", "H4", "H5", "H6", "HEADER", "LI", "MAIN",
+      "NAV", "OL", "P", "PRE", "SECTION", "TABLE", "TR", "UL"
+    ]);
+
+    function addBoundary(separator) {
+      if (!result || result.endsWith("\n")) return;
+      result += separator;
+    }
+
+    function visit(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        result += node.nodeValue || "";
+        return;
+      }
+
+      if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) {
+        return;
+      }
+
+      if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "BR") {
+        result += "\n";
+        return;
+      }
+
+      const isBlock = node.nodeType === Node.ELEMENT_NODE && blockTags.has(node.tagName);
+      if (isBlock) addBoundary(node.tagName === "P" ? "\n\n" : "\n");
+
+      for (const child of node.childNodes) {
+        visit(child);
+      }
+
+      if (isBlock) addBoundary(node.tagName === "P" ? "\n\n" : "\n");
+    }
+
+    visit(fragment);
+
+    // Remove somente os separadores artificiais nas extremidades da seleção.
+    return result.replace(/^\n+|\n+$/g, "");
   }
 
   function replaceSelection(pendingId, translatedText) {
@@ -124,11 +174,13 @@
       }
 
       pending.range.deleteContents();
-      const textNode = document.createTextNode(translatedText);
-      pending.range.insertNode(textNode);
+      const replacement = document.createElement("span");
+      replacement.style.whiteSpace = "pre-wrap";
+      replacement.textContent = translatedText;
+      pending.range.insertNode(replacement);
       selection.removeAllRanges();
       const nextRange = document.createRange();
-      nextRange.selectNodeContents(textNode);
+      nextRange.selectNodeContents(replacement);
       selection.addRange(nextRange);
       return true;
     }
