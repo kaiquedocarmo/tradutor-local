@@ -169,7 +169,7 @@
 
     if (pending.kind === "range") {
       const selection = window.getSelection();
-      if (!selection || pending.range.toString() !== pending.text) {
+      if (!selection || extractRangeText(pending.range) !== pending.text) {
         return false;
       }
 
