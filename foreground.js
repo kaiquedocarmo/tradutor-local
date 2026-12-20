@@ -6,6 +6,7 @@
 
   const pendingSelections = new Map();
   let pendingStatus;
+  let lastTranslation = null;
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message.type === "TRANSLATOR_CAPTURE_SELECTION") {
@@ -15,7 +16,16 @@
     }
     if (message.type === "TRANSLATOR_REPLACE_SELECTION") {
       console.log("[Tradutor Local] Solicitada substituição da seleção traduzida");
-      sendResponse({ replaced: replaceSelection(message.pendingId, message.text) });
+      const pending = pendingSelections.get(message.pendingId);
+      const replaced = replaceSelection(message.pendingId, message.text);
+      if (replaced && pending) {
+        if (message.restore) {
+          lastTranslation = null;
+        } else {
+          lastTranslation = { original: pending.text, translated: message.text };
+        }
+      }
+      sendResponse({ replaced });
       return false;
     }
     if (message.type === "TRANSLATOR_STATUS") {
@@ -49,7 +59,8 @@
         value: element.value,
         text: element.value.slice(start, end)
       });
-      return { pendingId, text: element.value.slice(start, end) };
+      return { pendingId, text: element.value.slice(start, end),
+        original: lastTranslation?.translated === element.value.slice(start, end) ? lastTranslation.original : null };
     }
 
     const selection = window.getSelection();
@@ -69,7 +80,8 @@
       range: range.cloneRange(),
       text
     });
-    return { pendingId, text };
+    return { pendingId, text,
+      original: lastTranslation?.translated === text ? lastTranslation.original : null };
   }
 
   function replaceSelection(pendingId, translatedText) {
