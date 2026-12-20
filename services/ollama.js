@@ -1,6 +1,6 @@
 async function translateWithOllama(text, settings) {
   console.log("[Tradutor Local] Recebido texto para tradução:", text);
-  const prompt = buildTranslationPrompt(text);
+  const prompt = buildTranslationPrompt(text, settings);
   const body = {
     model: settings.model,
     think: false,

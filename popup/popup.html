@@ -8,6 +8,22 @@
 <body>
     <strong>Tradutor Local</strong>
     <p id="model">Modelo: Qwen 3.5 9B</p>
+    <label for="language1">Idioma 1 (ou detecção)</label>
+    <select id="language1">
+        <option value="pt">Português (Brasil)</option>
+        <option value="en">Inglês</option>
+        <option value="es">Espanhol</option>
+        <option value="ja">Japonês</option>
+        <option value="auto">Detectar automaticamente</option>
+    </select>
+    <label for="language2">Idioma 2 / destino</label>
+    <select id="language2">
+        <option value="en">Inglês</option>
+        <option value="pt">Português (Brasil)</option>
+        <option value="es">Espanhol</option>
+        <option value="ja">Japonês</option>
+    </select>
+    <p id="language-status" role="status" aria-live="polite"></p>
     <button type="button" id="open-settings">Configurações</button>
     <script src="popup.js"></script>
 </body>
