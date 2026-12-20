@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Tradutor Local",
-    "description": "Traduz trechos selecionados em português e inglês usando modelos locais no Ollama",
+    "description": "Traduz trechos selecionados entre idiomas configuráveis usando modelos locais no Ollama",
     "version": "1.0.0",
     "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy06fOLB5vCmjXt7rMJ3SK8/ja6q+idWZXV52Os/f8caBA//y43QzkudmZeVAt9lxQuc4MokHWbiGmxFxLHqkoAfWSKUNM99Wv6GxjpcC8xL0H1byWSo09n5lgP7jsVF7m1CqFLWs84f5V9dJ72e19zjc5r3r3oQC9wMGOq5gJYlKG4hX+qIYSMkR4qBCPCLiPpZjYs6oNya+ucHsE+gQ34D1X4XROpcxrmwYY0CdwNmIS1B2qJc3SE+6A5kZOez/NMZ8pitc7RR9EhVnPNNNe9QKJbOuh+oVJkCkKjLDZgFMnhTrOhdOl4yaMromZFmWQ74Hqt/5X/JKwFs1lsah7wIDAQAB",
     "icons": {
