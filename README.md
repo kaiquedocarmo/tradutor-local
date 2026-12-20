@@ -5,13 +5,14 @@
     <p><strong>Versão 1.0.0</strong></p>
 </div>
 
-O Tradutor Local traduz somente o trecho selecionado pelo usuário em português ou inglês. A tradução substitui a seleção original e preserva o restante da página ou do campo de texto.
+O Tradutor Local traduz somente o trecho selecionado pelo usuário entre idiomas configuráveis. A tradução substitui a seleção original e preserva o restante da página ou do campo de texto.
 
 O processamento é feito por um modelo local servido pelo Ollama. A extensão não possui backend próprio, não usa chave de API e não envia a página completa nem o contexto ao redor da seleção.
 
 ## Recursos da versão 1.0
 
-- Tradução bidirecional entre português brasileiro e inglês.
+- Tradução bidirecional entre português brasileiro, inglês, espanhol e japonês, em pares configuráveis.
+- Detecção automática do idioma de origem com destino fixo selecionável.
 - Atalho padrão `Ctrl+Shift+K`.
 - Suporte a texto selecionado em páginas, `input`, `textarea` e áreas editáveis compatíveis.
 - Modelos disponíveis:
@@ -80,9 +81,18 @@ Get-ChildItem Env:OLLAMA_ORIGINS
 1. Abra a página de opções da extensão.
 2. Confirme o modelo e o endereço `http://localhost:11434`.
 3. Clique em **Testar Ollama e modelo**.
-4. Selecione um trecho em português ou inglês.
-5. Pressione `Ctrl+Shift+K`.
-6. Confirme que somente a seleção foi substituída.
+4. Clique no ícone da extensão e selecione os idiomas no popup (salvos automaticamente).
+5. Selecione um trecho no idioma de origem.
+6. Pressione `Ctrl+Shift+K`.
+7. Confirme que somente a seleção foi substituída.
+
+### Seleção de idiomas
+
+No popup, escolha dois idiomas diferentes. A extensão detecta qual dos dois está no trecho e traduz para o outro. Por exemplo, português e japonês permitem traduzir nos dois sentidos.
+
+Com **Detectar automaticamente** no idioma 1, o idioma 2 é sempre o destino. Assim, para traduzir qualquer idioma para português, selecione detecção automática e português. A detecção depende do modelo e pode falhar, especialmente em textos curtos. No modo de par, se o texto não pertencer a nenhum dos dois idiomas, o prompt solicita tradução para o idioma 2.
+
+As preferências de idioma são salvas localmente e permanecem após fechar o navegador. A restauração do último texto continua disponível independentemente do par selecionado.
 
 ### Restaurar o texto original
 
