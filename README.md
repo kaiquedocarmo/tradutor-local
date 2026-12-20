@@ -23,6 +23,7 @@ O processamento é feito por um modelo local servido pelo Ollama. A extensão n�
 - Diagnóstico da disponibilidade do Ollama e dos modelos instalados.
 - Feedback visual de carregamento, sucesso e erro.
 - Preservação da seleção original em caso de falha.
+- Preservação de parágrafos, linhas em branco e quebras de linha durante a tradução.
 - Restauração instantânea do último texto traduzido na mesma página, sem consultar o Ollama.
 - Último par original/tradução mantido apenas em memória, sem histórico persistente.
 
