@@ -83,6 +83,11 @@ Get-ChildItem Env:OLLAMA_ORIGINS
 5. Pressione `Ctrl+Shift+K`.
 6. Confirme que somente a seleção foi substituída.
 
+O Ollama pode demorar cerca de 40 segundos ou mais na primeira carga de um modelo
+grande. A tradução aguarda até 3 minutos antes de cancelar a operação.
+O modelo permanece carregado por até 2 minutos entre traduções. Após reiniciar o
+Windows, a extensão tenta aguardar o Ollama iniciar antes da primeira tradução.
+
 Para alterar o atalho:
 
 1. Abra `chrome://extensions/shortcuts` no Chrome ou `vivaldi://extensions/shortcuts` no Vivaldi.

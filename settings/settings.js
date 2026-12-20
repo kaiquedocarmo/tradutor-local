@@ -41,6 +41,7 @@ async function saveSettings() {
 }
 
 async function testOllama() {
+  console.log("[Tradutor Local] Testando Ollama pela página de configurações");
   status.textContent = "Testando Ollama...";
 
   const result = await chrome.runtime.sendMessage({
@@ -48,6 +49,7 @@ async function testOllama() {
     endpoint: endpointInput.value.trim(),
     model: modelInput.value
   });
+  console.log("[Tradutor Local] Resultado do diagnóstico:", result);
 
   if (!result?.ok) {
     if (result?.code === "OLLAMA_FORBIDDEN") {

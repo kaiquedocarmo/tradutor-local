@@ -1,4 +1,5 @@
 async function translateWithOllama(text, settings) {
+  console.log("[Tradutor Local] Recebido texto para tradução:", text);
   const prompt = buildTranslationPrompt(text);
   const body = {
     model: settings.model,
@@ -8,7 +9,7 @@ async function translateWithOllama(text, settings) {
       { role: "user", content: prompt.user }
     ],
     stream: false,
-    keep_alive: "1m",
+    keep_alive: "2m",
     options: {
       temperature: 0.2,
       num_ctx: 4096,
@@ -17,16 +18,24 @@ async function translateWithOllama(text, settings) {
   };
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const timeoutId = setTimeout(() => controller.abort(), 180000);
 
   let response;
   try {
-    response = await fetch(`${settings.endpoint}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: controller.signal
-    });
+    console.log("[Tradutor Local] Testando conexão e enviando tradução para o Ollama:", settings.endpoint);
+    console.log("[Tradutor Local] Modelo solicitado:", settings.model);
+    response = await fetchWithRetry(
+      `${settings.endpoint}/api/chat`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      },
+      5,
+      1000
+    );
+    console.log("[Tradutor Local] Resposta HTTP recebida do Ollama:", response.status);
   } catch (error) {
     if (error?.name === "AbortError") {
       throw createOllamaError("OLLAMA_TIMEOUT");
@@ -90,10 +99,13 @@ async function translateWithOllama(text, settings) {
     });
   }
 
-  return translated.trim();
+  const result = translated.trim();
+  console.log("[Tradutor Local] Sucesso na tradução:", result);
+  return result;
 }
 
 async function diagnoseOllama(endpoint, model) {
+  console.log("[Tradutor Local] Testando conexão com o Ollama:", endpoint);
   const normalizedEndpoint = String(endpoint || "http://localhost:11434").trim().replace(/\/+$/, "");
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -102,6 +114,7 @@ async function diagnoseOllama(endpoint, model) {
     const response = await fetch(`${normalizedEndpoint}/api/tags`, {
       signal: controller.signal
     });
+    console.log("[Tradutor Local] Resposta do teste de conexão:", response.status);
 
     let payload;
     try {
@@ -171,6 +184,27 @@ function getObjectKeys(value) {
   return value && typeof value === "object" && !Array.isArray(value)
     ? Object.keys(value)
     : [];
+}
+
+async function fetchWithRetry(url, options, attempts, retryDelayMs) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    console.log(`[Tradutor Local] Tentativa ${attempt}/${attempts} de conexão com o Ollama`);
+    try {
+      const response = await fetch(url, options);
+      console.log("[Tradutor Local] Conexão estabelecida na tentativa:", attempt);
+      return response;
+    } catch (error) {
+      lastError = error;
+      if (attempt === attempts) {
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs * attempt));
+    }
+  }
+
+  throw lastError;
 }
 
 function createOllamaError(code, cause) {

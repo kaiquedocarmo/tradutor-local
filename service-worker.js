@@ -15,6 +15,12 @@ chrome.runtime.onInstalled.addListener(async () => {
   });
 });
 
+chrome.runtime.onStartup.addListener(async () => {
+  const settings = await chrome.storage.local.get(DEFAULT_SETTINGS);
+  console.log("[Tradutor Local] Aguardando Ollama iniciar após o navegador carregar");
+  await waitForOllama(normalizeEndpoint(settings.endpoint), 15, 1000);
+});
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type !== "OLLAMA_DIAGNOSE") {
     return false;
@@ -41,6 +47,7 @@ chrome.commands.onCommand.addListener(async (command) => {
     return;
   }
 
+  console.log("[Tradutor Local] Atalho de tradução acionado");
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) {
     return;
@@ -63,10 +70,12 @@ chrome.commands.onCommand.addListener(async (command) => {
     });
 
     if (!capture?.text) {
+      console.log("[Tradutor Local] Nenhum texto selecionado");
       await showStatus(tab.id, "Selecione um texto antes de traduzir.", "error");
       return;
     }
 
+    console.log("[Tradutor Local] Texto capturado para tradução:", capture.text);
     await showStatus(tab.id, "Traduzindo...", "loading");
 
     const result = await translateWithOllama(capture.text, {
@@ -80,9 +89,10 @@ chrome.commands.onCommand.addListener(async (command) => {
       text: result
     });
 
+    console.log("[Tradutor Local] Tradução aplicada na seleção");
     await showStatus(tab.id, "Trecho traduzido.", "success");
   } catch (error) {
-    console.warn("Tradutor local:", {
+    console.error("[Tradutor Local] Falha no processo de tradução:", {
       code: error?.code,
       cause: error?.cause
     });
@@ -92,6 +102,34 @@ chrome.commands.onCommand.addListener(async (command) => {
 
 function normalizeEndpoint(endpoint) {
   return String(endpoint || DEFAULT_SETTINGS.endpoint).trim().replace(/\/+$/, "");
+}
+
+async function waitForOllama(endpoint, attempts, retryDelayMs) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    console.log(`[Tradutor Local] Aguardando Ollama: tentativa ${attempt}/${attempts}`);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+    try {
+      const response = await fetch(`${endpoint}/api/tags`, {
+        signal: controller.signal
+      });
+      if (response.ok) {
+        console.log("[Tradutor Local] Ollama disponível após esperar");
+        return true;
+      }
+    } catch {
+      // Ollama may still be starting after Windows boot.
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    if (attempt < attempts) {
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs * attempt));
+    }
+  }
+
+  return false;
 }
 
 async function showStatus(tabId, message, type) {
@@ -124,7 +162,7 @@ function getUserFacingError(error) {
     return "O modelo selecionado não está instalado no Ollama.";
   }
   if (error?.code === "OLLAMA_TIMEOUT") {
-    return "A tradução demorou demais e foi cancelada.";
+    return "A tradução demorou demais (limite de 3 minutos) e foi cancelada.";
   }
   if (error?.code === "OLLAMA_INVALID_RESPONSE") {
     return "O Ollama retornou uma resposta inválida.";

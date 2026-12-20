@@ -9,10 +9,12 @@
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message.type === "TRANSLATOR_CAPTURE_SELECTION") {
+      console.log("[Tradutor Local] Solicitada captura da seleção");
       sendResponse(captureSelection());
       return false;
     }
     if (message.type === "TRANSLATOR_REPLACE_SELECTION") {
+      console.log("[Tradutor Local] Solicitada substituição da seleção traduzida");
       sendResponse({ replaced: replaceSelection(message.pendingId, message.text) });
       return false;
     }
