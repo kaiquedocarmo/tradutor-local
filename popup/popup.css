@@ -23,3 +23,20 @@ button {
     color: #fff;
     cursor: pointer;
 }
+
+label {
+    display: block;
+    font-size: 13px;
+    margin: 8px 0 4px;
+}
+
+select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px;
+    border-radius: 5px;
+}
+
+#language-status {
+    min-height: 1em;
+}
