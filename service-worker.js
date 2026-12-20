@@ -2,6 +2,8 @@ importScripts("services/prompts.js", "services/ollama.js");
 
 const DEFAULT_SETTINGS = Object.freeze({
   enabled: true,
+  language1: "pt",
+  language2: "en",
   model: "qwen3.5:9b",
   endpoint: "http://localhost:11434"
 });
